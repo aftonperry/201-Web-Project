@@ -1,0 +1,77 @@
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: white;
+    color: #333;
+}
+
+/* Navigation Bar */
+nav {
+    background-color: #1e3a8a; /* Blue */
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #a855f7; /* Purple */
+}
+
+/* Sections */
+section {
+    padding: 40px;
+    border-bottom: 1px solid #ddd;
+}
+
+h2 {
+    color: #1e3a8a; /* Blue */
+}
+
+/* Lists */
+ul {
+    margin-bottom: 20px;
+}
+
+ol {
+    margin-bottom: 20px;
+}
+
+/* Soccer Images */
+.image-gallery {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.image-gallery img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 3px solid #a855f7; /* Purple */
+}
+
+/* Footer */
+footer {
+    background-color: #1e3a8a;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}

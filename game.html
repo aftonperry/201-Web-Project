@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <link href="css/styles.css" rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bunny Blossom Hopper</title>
+  <style>
+    :root {
+      --bg1: #ffd6ea;
+      --bg2: #ffc1dd;
+      --bg3: #fff4b8;
+      --panel: rgba(255, 255, 255, 0.72);
+      --panel-border: rgba(255, 255, 255, 0.9);
+      --text: #6f365d;
+      --shadow: rgba(145, 75, 117, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.95), rgba(255,255,255,0) 22%),
+        radial-gradient(circle at 85% 20%, rgba(255, 244, 184, 0.9), rgba(255,244,184,0) 28%),
+        linear-gradient(180deg, var(--bg3) 0%, var(--bg1) 28%, var(--bg2) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(118deg, rgba(255,255,255,0.28) 8%, rgba(255,255,255,0) 18%, rgba(255,255,255,0.16) 30%, rgba(255,255,255,0) 42%, rgba(255,255,255,0.12) 56%, rgba(255,255,255,0) 68%),
+        linear-gradient(100deg, rgba(255,248,205,0.35) 10%, rgba(255,248,205,0.04) 30%, rgba(255,248,205,0) 55%);
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    #wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    canvas {
+      width: min(100vw - 24px, 900px);
+      height: min(100vh - 24px, 980px);
+      max-height: 100%;
+      border-radius: 28px;
+      box-shadow:
+        0 30px 80px rgba(121, 48, 92, 0.24),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.78);
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+    }
+
+    .hud {
+      position: fixed;
+      left: 16px;
+      top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 5;
+      max-width: min(90vw, 740px);
+    }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+    }
+
+    .sub {
+      font-size: 13px;
+      opacity: 0.85;
+      line-height: 1.35;
+    }
+
+    .scoreRow {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      min-width: 96px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    .pillLabel {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      opacity: 0.7;
+      margin-bottom: 3px;
+    }
+
+    .pillValue {
+      display: block;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .mobileControls {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 8;
+      display: none;
+      grid-template-columns: repeat(3, 58px);
+      grid-template-rows: repeat(2, 58px);
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 12px 24px rgba(121, 48, 92, 0.16);
+      font-size: 22px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+
+    @media (max-width: 820px), (pointer: coarse) {
+      .hud {
+        max-width: calc(100vw - 24px);
+      }
+      .mobileControls {
+        display: grid;
+      }
+      .title {
+        font-size: 16px;
+      }
+      .sub {
+        font-size: 12px;
+      }
+      .pillValue {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+   <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top" id="sideNav">
+            <a class="navbar-brand js-scroll-trigger" href="#page-top">
+                <span class="d-block d-lg-none">Clarence Taylor</span>
+                <span class="d-none d-lg-block"><img class="img-fluid img-profile rounded-circle mx-auto mb-2" src="assets/img/IMG_5934.JPG" alt="..." /></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navbarResponsive">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="index.html#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="index.html#experience">Experience</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="index.html#education">Education</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="index.html#skills">Skills</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="index.html#interests">Interests</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="index.html#awards">Awards</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="game.html">Game</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="scratch.html">Scratch</a></li>
+                </ul>
+            </div>
+        </nav>
+  <div id="wrap">
+    <canvas id="game"></canvas>
+  </div>
+
+  <div class="hud">
+    <div class="card">
+      <div class="title">Bunny Blossom Hopper</div>
+      <div class="sub">Crossy-style endless hopper with roads, rivers, rails, tulips, and sunshine.<br>Move with Arrow Keys or WASD. Press Space to restart.</div>
+    </div>
+    <div class="card scoreRow">
+      <div class="pill">
+        <span class="pillLabel">Score</span>
+        <span class="pillValue" id="scoreValue">0</span>
+      </div>
+      <div class="pill">
+        <span class="pillLabel">Best</span>
+        <span class="pillValue" id="bestValue">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobileControls" aria-hidden="true">
+    <button class="btn up" data-move="up">▲</button>
+    <button class="btn left" data-move="left">◀</button>
+    <button class="btn down" data-move="down">▼</button>
+    <button class="btn right" data-move="right">▶</button>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('scoreValue');
+      const bestEl = document.getElementById('bestValue');
+
+      const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const STORAGE_KEY = 'bunny-blossom-hopper-best';
+
+      const config = {
+        cols: 9,
+        visibleRows: 16,
+        baseTile: 58,
+        rowBufferAhead: 34,
+        rowBufferBehind: 8,
+        playerMoveDuration: 0.12,
+        laneHeightRatio: 1,
+        roadChance: 0.34,
+        riverChance: 0.2,
+        railChance: 0.12,
+        safeChance: 0.34,
+      };
+
+      const palette = {
+        grass: ['#89d86f', '#73c85a'],
+        meadow: ['#9be07d', '#7bd35f'],
+        hedge: ['#6cbe57', '#4b9842'],
+        road: ['#76636f', '#5f5059'],
+        roadStripe: '#fff8f9',
+        water: ['#7fcdf4', '#56b9ec'],
+        rail: ['#caa088', '#af7f69'],
+        sleeper: '#8f6655',
+        shadow: 'rgba(54, 20, 40, 0.18)',
+        panelText: '#6f365d',
+        tulipPink: '#ff6fa8',
+        tulipRed: '#f25486',
+        tulipYellow: '#ffd86b',
+        tulipLeaf: '#45a849',
+        bunny: '#fff8fb',
+        bunnyEar: '#ffbfd2',
+        bunnyOutline: '#824f6a',
+        warning: '#ff4d7d',
+        train: '#ff8cb1',
+        trainDark: '#d55e89',
+        carA: '#ff9dbd',
+        carB: '#ffd06f',
+        carC: '#b2f18f',
+        carD: '#8ad7ff',
+        cloud: 'rgba(255,255,255,0.7)',
+      };
+
+      const state = {
+        width: 0,
+        height: 0,
+        tile: config.baseTile,
+        boardWidth: 0,
+        boardHeight: 0,
+        offsetX: 0,
+        offsetY: 0,
+        lanes: new Map(),
+        score: 0,
+        best: Number(localStorage.getItem(STORAGE_KEY) || 0),
+        furthestY: 0,
+        cameraY: -5,
+        targetCameraY: -5,
+        time: 0,
+        petals: [],
+        clouds: [],
+        particles: [],
+        gameOver: false,
+        deathReason: '',
+        restartFlash: 0,
+        player: null,
+      };
+
+      bestEl.textContent = String(state.best);
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function irand(min, max) {
+        return Math.floor(rand(min, max + 1));
+      }
+
+      function chance(p) {
+        return Math.random() < p;
+      }
+
+      function clamp(v, a, b) {
+        return Math.max(a, Math.min(b, v));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeOutQuad(t) {
+        return 1 - (1 - t) * (1 - t);
+      }
+
+      function easeInOutSine(t) {
+        return -(Math.cos(Math.PI * t) - 1) / 2;
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.round(rect.width * DPR);
+        canvas.height = Math.round(rect.height * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        state.width = rect.width;
+        state.height = rect.height;
+
+        const sizeByWidth = Math.floor((rect.width - 30) / config.cols);
+        const sizeByHeight = Math.floor((rect.height - 30) / config.visibleRows);
+        state.tile = Math.max(36, Math.min(config.baseTile, sizeByWidth, sizeByHeight));
+        state.boardWidth = state.tile * config.cols;
+        state.boardHeight = state.tile * config.visibleRows;
+        state.offsetX = (rect.width - state.boardWidth) / 2;
+        state.offsetY = (rect.height - state.boardHeight) / 2;
+      }
+
+      function worldToScreenX(x) {
+        return state.offsetX + x * state.tile;
+      }
+
+      function worldToScreenY(y) {
+        return state.offsetY + state.boardHeight - (y - state.cameraY + 1) * state.tile;
+      }
+
+      function createClouds() {
+        state.clouds = Array.from({ length: 7 }, (_, i) => ({
+          x: rand(-0.1, 1.1),
+          y: rand(0.02, 0.35),
+          size: rand(36, 88),
+          speed: rand(0.003, 0.012),
+          wobble: rand(0, Math.PI * 2),
+          layer: i % 2,
+        }));
+      }
+
+      function spawnAmbientPetal() {
+        state.petals.push({
+          x: rand(0, state.width),
+          y: rand(-20, state.height * 0.6),
+          size: rand(4, 8),
+          vy: rand(12, 34),
+          vx: rand(-8, 10),
+          rot: rand(0, Math.PI * 2),
+          spin: rand(-2, 2),
+          life: rand(5, 10),
+          age: 0,
+        });
+      }
+
+      function spawnBurst(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          state.particles.push({
+            x,
+            y,
+            vx: rand(-65, 65),
+            vy: rand(-80, 20),
+            size: rand(4, 9),
+            life: rand(0.5, 1.05),
+            age: 0,
+            color,
+          });
+        }
+      }
+
+      function createPlayer() {
+        return {
+          x: Math.floor(config.cols / 2),
+          y: 0,
+          prevX: Math.floor(config.cols / 2),
+          prevY: 0,
+          moving: false,
+          moveT: 0,
+          moveDuration: config.playerMoveDuration,
+          carriedVX: 0,
+          bob: 0,
+          drownTimer: 0,
+        };
+      }
+
+      function makeLane(row) {
+        if (row <= 2) return safeLane(row, row === 1 ? 'meadow' : 'grass');
+
+        const difficulty = clamp(row / 65, 0, 1);
+        const r = Math.random();
+        if (r < 0.26 + difficulty * 0.18) return roadLane(row, difficulty);
+        if (r < 0.44 + difficulty * 0.22) return riverLane(row, difficulty);
+        if (r < 0.56 + difficulty * 0.14) return railLane(row, difficulty);
+        return safeLane(row, chance(0.38) ? 'meadow' : 'grass');
+      }
+
+      function safeLane(row, variant = 'grass') {
+        return {
+          row,
+          type: variant,
+          deco: Array.from({ length: irand(2, 6) }, () => ({
+            col: irand(0, config.cols - 1),
+            offX: rand(0.15, 0.85),
+            kind: chance(0.72) ? 'tulip' : 'stone',
+            color: [palette.tulipPink, palette.tulipRed, palette.tulipYellow][irand(0, 2)],
+            scale: rand(0.75, 1.2),
+          })),
+          blockers: [],
+        };
+      }
+
+      function roadLane(row, difficulty) {
+        const speed = rand(1.6, 2.5) + difficulty * rand(0.7, 1.8);
+        const dir = chance(0.5) ? 1 : -1;
+        const vehicleCount = irand(2, 3 + Math.floor(difficulty * 2));
+        const vehicles = [];
+        let cursor = rand(0, 2);
+        for (let i = 0; i < vehicleCount; i++) {
+          const w = chance(0.22) ? 1.65 : chance(0.35) ? 1.35 : 1.0;
+          cursor += rand(1.8, 3.2);
+          vehicles.push({
+            x: dir === 1 ? -cursor : config.cols + cursor,
+            w,
+            color: [palette.carA, palette.carB, palette.carC, palette.carD][i % 4],
+          });
+        }
+        return {
+          row,
+          type: 'road',
+          dir,
+          speed,
+          vehicles,
+        };
+      }
+
+      function riverLane(row, difficulty) {
+        const speed = rand(0.75, 1.3) + difficulty * rand(0.3, 0.8);
+        const dir = chance(0.5) ? 1 : -1;
+        const platformCount = irand(2, 3);
+        const logs = [];
+        let cursor = rand(0.2, 1.6);
+        for (let i = 0; i < platformCount; i++) {
+          const w = chance(0.4) ? rand(1.4, 2.1) : rand(2.1, 2.9);
+          cursor += rand(2.0, 3.4);
+          logs.push({
+            x: dir === 1 ? -cursor : config.cols + cursor,
+            w,
+            flower: chance(0.4),
+          });
+        }
+        return {
+          row,
+          type: 'river',
+          dir,
+          speed,
+          logs,
+          ripple: rand(0, Math.PI * 2),
+        };
+      }
+
+      function railLane(row, difficulty) {
+        const dir = chance(0.5) ? 1 : -1;
+        const cooldown = rand(4.8, 7.2) - difficulty * 1.4;
+        const warning = rand(1.05, 1.5);
+        return {
+          row,
+          type: 'rail',
+          dir,
+          speed: rand(7.5, 10.5) + difficulty * 2.6,
+          timer: rand(1.0, cooldown),
+          cooldown,
+          warning,
+          trainActive: false,
+          trainX: dir === 1 ? -4.2 : config.cols + 4.2,
+          trainLength: irand(3, 5),
+          signalPhase: 0,
+        };
+      }
+
+      function ensureLanesAroundPlayer() {
+        const minRow = Math.floor(state.player.y) - config.rowBufferBehind;
+        const maxRow = Math.floor(state.player.y) + config.rowBufferAhead;
+
+        for (let row = minRow; row <= maxRow; row++) {
+          if (!state.lanes.has(row)) state.lanes.set(row, makeLane(row));
+        }
+
+        for (const row of Array.from(state.lanes.keys())) {
+          if (row < minRow - 2 || row > maxRow + 2) state.lanes.delete(row);
+        }
+      }
+
+      function resetGame() {
+        state.lanes.clear();
+        state.player = createPlayer();
+        state.score = 0;
+        state.furthestY = 0;
+        state.cameraY = -5;
+        state.targetCameraY = -5;
+        state.gameOver = false;
+        state.deathReason = '';
+        state.restartFlash = 0;
+        state.particles.length = 0;
+        state.petals.length = 0;
+        ensureLanesAroundPlayer();
+        updateScore();
+      }
+
+      function updateScore() {
+        scoreEl.textContent = String(state.score);
+        bestEl.textContent = String(state.best);
+      }
+
+      function killPlayer(reason) {
+        if (state.gameOver) return;
+        state.gameOver = true;
+        state.deathReason = reason;
+        state.restartFlash = 1;
+        const px = worldToScreenX(state.player.x + 0.5);
+        const py = worldToScreenY(state.player.y + 0.2);
+        const color = reason === 'water' ? '#7ad3ff' : palette.tulipPink;
+        spawnBurst(px, py, color, 16);
+      }
+
+      function getLane(row) {
+        return state.lanes.get(Math.round(row));
+      }
+
+      function requestMove(dx, dy) {
+        const p = state.player;
+        if (state.gameOver) {
+          resetGame();
+          return;
+        }
+        if (p.moving) return;
+        const nx = clamp(p.x + dx, 0, config.cols - 1);
+        const ny = Math.max(0, p.y + dy);
+        p.prevX = p.x;
+        p.prevY = p.y;
+        p.x = nx;
+        p.y = ny;
+        p.moving = true;
+        p.moveT = 0;
+        p.carriedVX = 0;
+
+        if (p.y > state.furthestY) {
+          state.furthestY = p.y;
+          state.score = p.y;
+          if (state.score > state.best) {
+            state.best = state.score;
+            localStorage.setItem(STORAGE_KEY, String(state.best));
+            spawnBurst(worldToScreenX(p.x + 0.5), worldToScreenY(p.y + 0.2), '#fff2a6', 9);
+          }
+          updateScore();
+        }
+        ensureLanesAroundPlayer();
+      }
+
+      function handleInputKey(key) {
+        const k = key.toLowerCase();
+        if (k === 'arrowup' || k === 'w') return requestMove(0, 1);
+        if (k === 'arrowdown' || k === 's') return requestMove(0, -1);
+        if (k === 'arrowleft' || k === 'a') return requestMove(-1, 0);
+        if (k === 'arrowright' || k === 'd') return requestMove(1, 0);
+        if (k === ' ' || k === 'spacebar' || k === 'enter') {
+          if (state.gameOver) resetGame();
+        }
+      }
+
+      function updateRoadLane(lane, dt) {
+        for (const vehicle of lane.vehicles) {
+          vehicle.x += lane.dir * lane.speed * dt;
+          if (lane.dir === 1 && vehicle.x - vehicle.w > config.cols + 2.5) {
+            vehicle.x = -rand(2.2, 4.8) - vehicle.w;
+          } else if (lane.dir === -1 && vehicle.x + vehicle.w < -2.5) {
+            vehicle.x = config.cols + rand(2.2, 4.8);
+          }
+        }
+      }
+
+      function updateRiverLane(lane, dt) {
+        lane.ripple += dt * 1.6;
+        for (const log of lane.logs) {
+          log.x += lane.dir * lane.speed * dt;
+          if (lane.dir === 1 && log.x - log.w > config.cols + 2.4) {
+            log.x = -rand(2.5, 4.2) - log.w;
+          } else if (lane.dir === -1 && log.x + log.w < -2.4) {
+            log.x = config.cols + rand(2.5, 4.2);
+          }
+        }
+      }
+
+      function updateRailLane(lane, dt) {
+        lane.signalPhase += dt * 8;
+        lane.timer += dt;
+        if (!lane.trainActive && lane.timer >= lane.cooldown) {
+          lane.trainActive = true;
+          lane.timer = -lane.warning;
+          lane.trainLength = irand(3, 5);
+          lane.trainX = lane.dir === 1 ? -lane.trainLength - 0.5 : config.cols + 0.5;
+        }
+        if (lane.trainActive) {
+          if (lane.timer >= 0) {
+            lane.trainX += lane.dir * lane.speed * dt;
+            if ((lane.dir === 1 && lane.trainX > config.cols + 1.2) || (lane.dir === -1 && lane.trainX + lane.trainLength < -1.2)) {
+              lane.trainActive = false;
+              lane.timer = 0;
+              lane.cooldown = rand(4.6, 7.1);
+            }
+          }
+        }
+      }
+
+      function resolvePlayerHazards(dt) {
+        if (state.gameOver) return;
+        const p = state.player;
+        const lane = getLane(p.y);
+        if (!lane) return;
+
+        if (lane.type === 'road') {
+          for (const vehicle of lane.vehicles) {
+            const left = vehicle.x;
+            const right = vehicle.x + vehicle.w;
+            const px1 = p.x + 0.18;
+            const px2 = p.x + 0.82;
+            if (px2 > left && px1 < right) {
+              killPlayer('road');
+              return;
+            }
+          }
+        }
+
+        if (lane.type === 'river') {
+          let onLog = null;
+          for (const log of lane.logs) {
+            const left = log.x;
+            const right = log.x + log.w;
+            const px = p.x + 0.5;
+            if (px > left + 0.08 && px < right - 0.08) {
+              onLog = log;
+              break;
+            }
+          }
+          if (onLog) {
+            p.x += lane.dir * lane.speed * dt;
+            if (p.x < -0.35 || p.x > config.cols - 0.65) {
+              killPlayer('water');
+              return;
+            }
+          } else if (!p.moving) {
+            killPlayer('water');
+            return;
+          }
+        }
+
+        if (lane.type === 'rail' && lane.trainActive && lane.timer >= 0) {
+          const left = lane.trainX;
+          const right = lane.trainX + lane.trainLength;
+          const px1 = p.x + 0.08;
+          const px2 = p.x + 0.92;
+          if (px2 > left && px1 < right) {
+            killPlayer('train');
+            return;
+          }
+        }
+      }
+
+      function updatePlayer(dt) {
+        const p = state.player;
+        if (p.moving) {
+          p.moveT += dt / p.moveDuration;
+          if (p.moveT >= 1) {
+            p.moveT = 1;
+            p.moving = false;
+          }
+        }
+        p.bob += dt * 5;
+        state.targetCameraY = Math.max(-5, p.y - 6);
+        state.cameraY = lerp(state.cameraY, state.targetCameraY, 1 - Math.pow(0.001, dt));
+      }
+
+      function updateAmbient(dt) {
+        if (state.petals.length < 20 && Math.random() < dt * 5.5) spawnAmbientPetal();
+        for (const petal of state.petals) {
+          petal.age += dt;
+          petal.y += petal.vy * dt;
+          petal.x += (petal.vx + Math.sin(petal.age * 3 + petal.rot) * 8) * dt;
+          petal.rot += petal.spin * dt;
+        }
+        state.petals = state.petals.filter(p => p.age < p.life && p.y < state.height + 20);
+
+        for (const cloud of state.clouds) {
+          cloud.x += cloud.speed * dt * 2.6;
+          if (cloud.x > 1.25) cloud.x = -0.25;
+        }
+
+        for (const part of state.particles) {
+          part.age += dt;
+          part.x += part.vx * dt;
+          part.y += part.vy * dt;
+          part.vy += 120 * dt;
+        }
+        state.particles = state.particles.filter(p => p.age < p.life);
+
+        state.restartFlash = Math.max(0, state.restartFlash - dt * 1.5);
+      }
+
+      function update(dt) {
+        state.time += dt;
+        ensureLanesAroundPlayer();
+        for (const lane of state.lanes.values()) {
+          if (lane.type === 'road') updateRoadLane(lane, dt);
+          else if (lane.type === 'river') updateRiverLane(lane, dt);
+          else if (lane.type === 'rail') updateRailLane(lane, dt);
+        }
+        updatePlayer(dt);
+        resolvePlayerHazards(dt);
+        updateAmbient(dt);
+      }
+
+      function roundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawSunshine() {
+        const cx = state.width * 0.82;
+        const cy = state.height * 0.12;
+        const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 180);
+        grad.addColorStop(0, 'rgba(255, 251, 203, 0.95)');
+        grad.addColorStop(0.25, 'rgba(255, 244, 176, 0.75)');
+        grad.addColorStop(1, 'rgba(255, 244, 176, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 180, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate((Math.PI * 2) / 12);
+          ctx.fillStyle = 'rgba(255, 248, 205, 0.24)';
+          ctx.beginPath();
+          ctx.moveTo(-10, 10);
+          ctx.lineTo(10, 10);
+          ctx.lineTo(60, 240);
+          ctx.lineTo(-60, 240);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawCloud(cloud) {
+        const x = cloud.x * state.width;
+        const y = cloud.y * state.height + Math.sin(state.time + cloud.wobble) * 4;
+        const s = cloud.size;
+        ctx.fillStyle = palette.cloud;
+        ctx.beginPath();
+        ctx.arc(x - s * 0.24, y + 6, s * 0.26, 0, Math.PI * 2);
+        ctx.arc(x, y, s * 0.34, 0, Math.PI * 2);
+        ctx.arc(x + s * 0.28, y + 8, s * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawTulip(x, y, scale, color) {
+        const stemH = 10 * scale;
+        ctx.strokeStyle = palette.tulipLeaf;
+        ctx.lineWidth = Math.max(1.2, scale * 1.6);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - stemH);
+        ctx.stroke();
+
+        ctx.fillStyle = palette.tulipLeaf;
+        ctx.beginPath();
+        ctx.moveTo(x, y - stemH * 0.55);
+        ctx.quadraticCurveTo(x - 5 * scale, y - stemH * 0.7, x - 4 * scale, y - stemH * 0.25);
+        ctx.quadraticCurveTo(x - 1.5 * scale, y - stemH * 0.5, x, y - stemH * 0.55);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x, y - stemH * 0.65);
+        ctx.quadraticCurveTo(x + 5 * scale, y - stemH * 0.85, x + 4 * scale, y - stemH * 0.35);
+        ctx.quadraticCurveTo(x + 1.5 * scale, y - stemH * 0.58, x, y - stemH * 0.65);
+        ctx.fill();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y - stemH - 8 * scale);
+        ctx.quadraticCurveTo(x - 8 * scale, y - stemH - 2 * scale, x - 4 * scale, y - stemH + 3 * scale);
+        ctx.quadraticCurveTo(x, y - stemH - 1 * scale, x + 4 * scale, y - stemH + 3 * scale);
+        ctx.quadraticCurveTo(x + 8 * scale, y - stemH - 2 * scale, x, y - stemH - 8 * scale);
+        ctx.fill();
+      }
+
+      function drawLaneBase(lane, sy) {
+        const x = state.offsetX;
+        const w = state.boardWidth;
+        const h = state.tile;
+
+        if (lane.type === 'grass' || lane.type === 'meadow') {
+          const colors = lane.type === 'meadow' ? palette.meadow : palette.grass;
+          const grad = ctx.createLinearGradient(x, sy, x, sy + h);
+          grad.addColorStop(0, colors[0]);
+          grad.addColorStop(1, colors[1]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, sy, w, h);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
+          for (let i = 0; i < config.cols; i++) {
+            ctx.fillRect(x + i * state.tile, sy + h * 0.62, state.tile, 1);
+          }
+        } else if (lane.type === 'road') {
+          const grad = ctx.createLinearGradient(x, sy, x, sy + h);
+          grad.addColorStop(0, palette.road[0]);
+          grad.addColorStop(1, palette.road[1]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, sy, w, h);
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.fillRect(x, sy + 4, w, 2);
+          ctx.fillStyle = palette.roadStripe;
+          for (let i = 0; i < config.cols; i++) {
+            ctx.fillRect(x + i * state.tile + state.tile * 0.35, sy + h * 0.48, state.tile * 0.3, 3);
+          }
+        } else if (lane.type === 'river') {
+          const grad = ctx.createLinearGradient(x, sy, x, sy + h);
+          grad.addColorStop(0, palette.water[0]);
+          grad.addColorStop(1, palette.water[1]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, sy, w, h);
+          ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 3; i++) {
+            const oy = sy + h * (0.22 + i * 0.24) + Math.sin(state.time * 2.2 + lane.ripple + i) * 3;
+            ctx.beginPath();
+            for (let px = 0; px <= w; px += 20) {
+              const py = oy + Math.sin(px * 0.02 + state.time * 2 + i) * 2;
+              if (px === 0) ctx.moveTo(x + px, py);
+              else ctx.lineTo(x + px, py);
+            }
+            ctx.stroke();
+          }
+        } else if (lane.type === 'rail') {
+          const grad = ctx.createLinearGradient(x, sy, x, sy + h);
+          grad.addColorStop(0, '#d6bdab');
+          grad.addColorStop(1, '#c6a48d');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, sy, w, h);
+          for (let i = 0; i < config.cols * 2; i++) {
+            ctx.fillStyle = palette.sleeper;
+            ctx.fillRect(x + i * state.tile * 0.5, sy + h * 0.2, state.tile * 0.18, h * 0.6);
+          }
+          ctx.fillStyle = '#888296';
+          ctx.fillRect(x, sy + h * 0.28, w, 4);
+          ctx.fillRect(x, sy + h * 0.68, w, 4);
+        }
+      }
+
+      function drawDecorations(lane, sy) {
+        if (lane.type !== 'grass' && lane.type !== 'meadow') return;
+        for (const deco of lane.deco) {
+          const x = worldToScreenX(deco.col + deco.offX);
+          const y = sy + state.tile * 0.84;
+          if (deco.kind === 'tulip') drawTulip(x, y, deco.scale, deco.color);
+          else {
+            ctx.fillStyle = 'rgba(255,255,255,0.38)';
+            ctx.beginPath();
+            ctx.ellipse(x, y - 3, 5 * deco.scale, 3 * deco.scale, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawVehicles(lane, sy) {
+        for (const vehicle of lane.vehicles) {
+          const x = worldToScreenX(vehicle.x);
+          const y = sy + state.tile * 0.15;
+          const w = vehicle.w * state.tile;
+          const h = state.tile * 0.7;
+          ctx.fillStyle = palette.shadow;
+          ctx.fillRect(x + 5, y + h - 6, w - 10, 7);
+          ctx.fillStyle = vehicle.color;
+          roundedRect(x + 2, y, w - 4, h, 14);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.38)';
+          roundedRect(x + w * 0.16, y + h * 0.18, w * 0.4, h * 0.22, 8);
+          ctx.fill();
+          ctx.fillStyle = '#fff6fb';
+          ctx.beginPath();
+          ctx.arc(x + w * 0.24, y + h, 5, 0, Math.PI * 2);
+          ctx.arc(x + w * 0.76, y + h, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#7a5166';
+          ctx.beginPath();
+          ctx.arc(x + w * 0.24, y + h, 3, 0, Math.PI * 2);
+          ctx.arc(x + w * 0.76, y + h, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawLogs(lane, sy) {
+        for (const log of lane.logs) {
+          const x = worldToScreenX(log.x);
+          const y = sy + state.tile * 0.22;
+          const w = log.w * state.tile;
+          const h = state.tile * 0.56;
+          ctx.fillStyle = 'rgba(73, 45, 34, 0.18)';
+          roundedRect(x + 5, y + 6, w - 10, h, 14);
+          ctx.fill();
+          ctx.fillStyle = '#a87455';
+          roundedRect(x, y, w, h, 14);
+          ctx.fill();
+          ctx.fillStyle = '#c48d68';
+          roundedRect(x + 4, y + 4, w - 8, h - 8, 12);
+          ctx.fill();
+          if (log.flower) {
+            drawTulip(x + w * 0.3, y + h * 0.72, 0.65, palette.tulipPink);
+            drawTulip(x + w * 0.62, y + h * 0.72, 0.6, palette.tulipYellow);
+          }
+        }
+      }
+
+      function drawRail(lane, sy) {
+        const signalX = lane.dir === 1 ? state.offsetX + state.boardWidth - 18 : state.offsetX + 18;
+        const pulse = lane.trainActive && lane.timer < 0 && Math.sin(lane.signalPhase) > 0 ? 1 : 0.35;
+        ctx.fillStyle = '#7a5d67';
+        ctx.fillRect(signalX - 3, sy + 8, 6, state.tile * 0.55);
+        ctx.fillStyle = `rgba(255, 77, 125, ${pulse})`;
+        ctx.beginPath();
+        ctx.arc(signalX, sy + 8, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (lane.trainActive && lane.timer >= 0) {
+          const x = worldToScreenX(lane.trainX);
+          const w = lane.trainLength * state.tile;
+          const h = state.tile * 0.82;
+          const y = sy + state.tile * 0.1;
+          ctx.fillStyle = 'rgba(120, 56, 82, 0.18)';
+          roundedRect(x + 6, y + 8, w - 12, h, 18);
+          ctx.fill();
+          ctx.fillStyle = palette.train;
+          roundedRect(x, y, w, h, 18);
+          ctx.fill();
+          ctx.fillStyle = palette.trainDark;
+          ctx.fillRect(x + 10, y + h * 0.22, w - 20, 8);
+          ctx.fillStyle = 'rgba(255,255,255,0.5)';
+          for (let i = 0; i < lane.trainLength; i++) {
+            roundedRect(x + i * state.tile + state.tile * 0.18, y + h * 0.18, state.tile * 0.58, h * 0.22, 8);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawBunny() {
+        const p = state.player;
+        let x = p.x;
+        let y = p.y;
+        let t = p.moving ? easeOutQuad(p.moveT) : 1;
+        if (p.moving) {
+          x = lerp(p.prevX, p.x, t);
+          y = lerp(p.prevY, p.y, t);
+        }
+        const sx = worldToScreenX(x);
+        const sy = worldToScreenY(y);
+        const jump = p.moving ? Math.sin(t * Math.PI) * state.tile * 0.25 : 0;
+        const bodyY = sy - jump;
+        const squash = p.moving ? 1 - Math.sin(t * Math.PI) * 0.12 : 1 + Math.sin(p.bob) * 0.015;
+        const bodyW = state.tile * 0.54;
+        const bodyH = state.tile * 0.48 * squash;
+        const bodyX = sx + state.tile * 0.23;
+
+        ctx.fillStyle = 'rgba(88, 42, 62, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(sx + state.tile * 0.5, sy + state.tile * 0.82, state.tile * 0.22, state.tile * 0.09, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = palette.bunny;
+        ctx.strokeStyle = palette.bunnyOutline;
+        ctx.lineWidth = 2;
+
+        const earOffset = Math.sin(state.time * 8) * 0.04;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(
+            sx + state.tile * (0.5 + side * 0.12),
+            bodyY + state.tile * 0.18,
+            state.tile * 0.09,
+            state.tile * 0.22,
+            side * (0.18 + earOffset),
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = palette.bunnyEar;
+          ctx.beginPath();
+          ctx.ellipse(
+            sx + state.tile * (0.5 + side * 0.12),
+            bodyY + state.tile * 0.19,
+            state.tile * 0.04,
+            state.tile * 0.14,
+            side * (0.18 + earOffset),
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+          ctx.fillStyle = palette.bunny;
+        }
+
+        roundedRect(bodyX, bodyY + state.tile * 0.22, bodyW, bodyH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx + state.tile * 0.5, bodyY + state.tile * 0.42, state.tile * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = palette.bunnyOutline;
+        ctx.beginPath();
+        ctx.arc(sx + state.tile * 0.44, bodyY + state.tile * 0.4, 2.4, 0, Math.PI * 2);
+        ctx.arc(sx + state.tile * 0.56, bodyY + state.tile * 0.4, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ff90b5';
+        ctx.beginPath();
+        ctx.arc(sx + state.tile * 0.5, bodyY + state.tile * 0.47, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawPetalsAndParticles() {
+        for (const petal of state.petals) {
+          const alpha = 1 - petal.age / petal.life;
+          ctx.save();
+          ctx.translate(petal.x, petal.y);
+          ctx.rotate(petal.rot);
+          ctx.fillStyle = `rgba(255, 124, 173, ${alpha * 0.7})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, petal.size, petal.size * 0.55, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const part of state.particles) {
+          const a = 1 - part.age / part.life;
+          ctx.fillStyle = part.color.replace(')', `, ${a})`).replace('rgb', 'rgba');
+          if (!part.color.startsWith('rgb')) ctx.fillStyle = part.color;
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          ctx.ellipse(part.x, part.y, part.size, part.size * 0.7, part.age * 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function drawBoardGlow() {
+        const grad = ctx.createLinearGradient(0, state.offsetY, 0, state.offsetY + state.boardHeight);
+        grad.addColorStop(0, 'rgba(255,255,255,0.16)');
+        grad.addColorStop(0.25, 'rgba(255,255,255,0.02)');
+        grad.addColorStop(1, 'rgba(255,255,255,0.07)');
+        ctx.fillStyle = grad;
+        roundedRect(state.offsetX, state.offsetY, state.boardWidth, state.boardHeight, 24);
+        ctx.fill();
+      }
+
+      function drawOverlay() {
+        if (!state.gameOver) return;
+        ctx.save();
+        ctx.fillStyle = 'rgba(116, 57, 92, 0.28)';
+        roundedRect(state.offsetX + state.tile * 0.4, state.offsetY + state.tile * 4.1, state.boardWidth - state.tile * 0.8, state.tile * 4.8, 26);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        roundedRect(state.offsetX + state.tile * 0.3, state.offsetY + state.tile * 3.9, state.boardWidth - state.tile * 0.6, state.tile * 4.8, 26);
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = palette.panelText;
+        ctx.font = '800 34px Inter, system-ui, sans-serif';
+        ctx.fillText('Bunny Bonked!', state.offsetX + state.boardWidth / 2, state.offsetY + state.tile * 5.1);
+        ctx.font = '600 18px Inter, system-ui, sans-serif';
+        const reasonMap = {
+          road: 'A car clipped your hop.',
+          water: 'You fell into the water.',
+          train: 'A train blasted through the crossing.',
+        };
+        ctx.fillText(reasonMap[state.deathReason] || 'You got caught.', state.offsetX + state.boardWidth / 2, state.offsetY + state.tile * 5.8);
+        ctx.font = '700 22px Inter, system-ui, sans-serif';
+        ctx.fillText(`Score ${state.score}   ·   Best ${state.best}`, state.offsetX + state.boardWidth / 2, state.offsetY + state.tile * 6.7);
+        ctx.font = '600 16px Inter, system-ui, sans-serif';
+        ctx.fillText('Press Space, Enter, or tap a control to hop back in.', state.offsetX + state.boardWidth / 2, state.offsetY + state.tile * 7.4);
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, state.width, state.height);
+
+        drawSunshine();
+        state.clouds.forEach(drawCloud);
+
+        const startRow = Math.floor(state.cameraY) - 1;
+        const endRow = startRow + config.visibleRows + 3;
+        for (let row = startRow; row <= endRow; row++) {
+          const lane = state.lanes.get(row);
+          if (!lane) continue;
+          const sy = worldToScreenY(row);
+          if (sy > state.height || sy + state.tile < 0) continue;
+          drawLaneBase(lane, sy);
+          drawDecorations(lane, sy);
+          if (lane.type === 'road') drawVehicles(lane, sy);
+          else if (lane.type === 'river') drawLogs(lane, sy);
+          else if (lane.type === 'rail') drawRail(lane, sy);
+        }
+
+        drawBoardGlow();
+        drawBunny();
+        drawPetalsAndParticles();
+        drawOverlay();
+
+        if (state.restartFlash > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${state.restartFlash * 0.15})`;
+          ctx.fillRect(0, 0, state.width, state.height);
+        }
+      }
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.033, (now - last) / 1000);
+        last = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('keydown', (e) => {
+        const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', ' ', 'Enter'];
+        if (keys.includes(e.key) || keys.includes(e.key.toLowerCase?.())) e.preventDefault();
+        handleInputKey(e.key);
+      }, { passive: false });
+
+      let touchStart = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        touchStart = { x: e.clientX, y: e.clientY };
+        if (state.gameOver) resetGame();
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!touchStart) return;
+        const dx = e.clientX - touchStart.x;
+        const dy = e.clientY - touchStart.y;
+        const ax = Math.abs(dx);
+        const ay = Math.abs(dy);
+        if (Math.max(ax, ay) < 18) {
+          requestMove(0, 1);
+        } else if (ax > ay) {
+          requestMove(dx > 0 ? 1 : -1, 0);
+        } else {
+          requestMove(0, dy > 0 ? -1 : 1);
+        }
+        touchStart = null;
+      });
+
+      document.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const move = btn.getAttribute('data-move');
+          if (move === 'up') requestMove(0, 1);
+          if (move === 'down') requestMove(0, -1);
+          if (move === 'left') requestMove(-1, 0);
+          if (move === 'right') requestMove(1, 0);
+        });
+      });
+
+      createClouds();
+      resize();
+      resetGame();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
